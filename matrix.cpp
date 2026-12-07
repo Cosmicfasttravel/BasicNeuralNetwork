@@ -343,6 +343,27 @@ Matrix Matrix::shuffle(unsigned seed) const {
     return result;
 }
 
+void Matrix::randomize(double min, double max){
+    static std::mt19937 gen(std::random_device{}());
+    std::uniform_real_distribution<double> dist(min, max);
+
+    for (int i = 0; i < getRows(); i++) {
+        for (int j = 0; j < getCols(); j++) {
+            setElement(i, j, dist(gen));
+        }
+    }
+}
+
+double Matrix::mean() const {
+    double sum = 0;
+    for(int i = 0; i < getRows(); i++){
+        for(int j = 0; j < getCols(); j++){
+            sum += getElement(i, j);
+        }
+    }
+    return (sum) / (getRows() * getCols());
+}
+
 Matrix Matrix::operator+(const Matrix& other) const {
     return add(other);
 }

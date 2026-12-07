@@ -43,6 +43,9 @@ class Matrix{
         Matrix shuffle() const;
         Matrix shuffle(unsigned seed) const;
 
+        void randomize(double min, double max);
+        double mean() const;
+
         Matrix operator+(const Matrix& other) const;
         Matrix operator+(const double scalar) const;
         Matrix operator-(const Matrix& other) const;
