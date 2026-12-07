@@ -2,71 +2,70 @@
 #define MATRIX
 #include <vector>
 
-class Matrix {
+class Matrix{
     public:
-    std::vector<std::vector<double>> data; // 2D vector to store the matrix data
+        Matrix(int rows, int cols);
 
-    Matrix();
-    Matrix(int rows, int cols);
-    
-    double getElement(int row, int col) const;
-    void setElement(int row, int col, double value);
-    double getElement(int row, int col, const std::vector<std::vector<double>>& m) const;
-    void setElement(int row, int col, double value, std::vector<std::vector<double>>& m) const;
+        double getElement(int row, int col) const;
+        void setElement(int row, int col, double value);
 
-    int getRows() const;
-    int getRows(const std::vector<std::vector<double>>& m) const;
-    int getCols() const; 
-    int getCols(const std::vector<std::vector<double>>& m) const; 
+        int getRows() const;
+        int getCols() const;
+        
+        Matrix sumRows() const;
 
-    void transpose();
-    void transpose(std::vector<std::vector<double>>& m) const;
+        Matrix transpose() const;
+        Matrix add(const Matrix& other) const;
+        Matrix subtract(const Matrix& other) const;
+        Matrix multiply(const Matrix& other) const;
+        Matrix elementMultiply(const Matrix& other) const;
 
-    void add(const std::vector<std::vector<double>>& other);
-    void add(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const;
-    void subtract(const std::vector<std::vector<double>>& other);
-    void subtract(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const;
-    void multiply(const std::vector<std::vector<double>>& other);
-    void multiply(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const;
-    void elementMultiply(const std::vector<std::vector<double>>& other);
-    void elementMultiply(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const;
+        Matrix add(const double scalar) const;
+        Matrix subtract(const double scalar) const;
+        Matrix multiply(const double scalar) const;
+        Matrix divide(const double scalar) const;
 
-    void scalarAdd(double scalar);
-    void scalarAdd(double scalar, std::vector<std::vector<double>>& m) const;
-    void scalarSub(double scalar);
-    void scalarSub(double scalar, std::vector<std::vector<double>>& m) const;
-    void scalarMultiply(double scalar);
-    void scalarMultiply(double scalar, std::vector<std::vector<double>>& m) const;
-    void scalarDivide(double scalar);
-    void scalarDivide(double scalar, std::vector<std::vector<double>>& m) const;
+        Matrix broadcastAdd(const Matrix& other) const;
+        Matrix broadcastSubtract(const Matrix& other) const;
+        Matrix broadcastMultiply(const Matrix& other) const;
+        Matrix broadcastDivide(const Matrix& other) const;
 
-    void broadcastAdd(const std::vector<std::vector<double>>& other);
-    void broadcastAdd(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const;
-    void broadcastSub(const std::vector<std::vector<double>>& other);
-    void broadcastSub(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const; 
-    void broadcastMultiply(const std::vector<std::vector<double>>& other);
-    void broadcastMultiply(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const;
-    void broadcastDivide(const std::vector<std::vector<double>>& other);
-    void broadcastDivide(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const;
+        Matrix relu() const;
+        Matrix reluDerivative() const;
+        Matrix sigmoid() const;
+        Matrix sigmoidDerivative() const;
 
-    std::vector<std::vector<double>> operator+(const std::vector<std::vector<double>>& other) const;
-    std::vector<std::vector<double>> operator+(const double scalar) const;
-    std::vector<std::vector<double>> operator-(const std::vector<std::vector<double>>& other) const;
-    std::vector<std::vector<double>> operator-(const double scalar) const;
-    std::vector<std::vector<double>> operator*(const std::vector<std::vector<double>>& other) const;
-    std::vector<std::vector<double>> operator*(const double scalar) const;
-    std::vector<std::vector<double>> operator/(const double scalar) const;
-    std::vector<std::vector<double>> operator~() const;
+        Matrix mse(const Matrix& other) const;
+        Matrix mseDerivative(const Matrix& other) const;
 
-    void print() const;
-    void print(std::vector<std::vector<double>>& m) const;
+        Matrix getSubmatrix(int startRow, int amountRows) const;
+
+        Matrix shuffle() const;
+        Matrix shuffle(unsigned seed) const;
+
+        Matrix operator+(const Matrix& other) const;
+        Matrix operator+(const double scalar) const;
+        Matrix operator-(const Matrix& other) const;
+        Matrix operator-(const double scalar) const;
+        Matrix operator*(const Matrix& other) const;
+        Matrix operator*(const double scalar) const;
+        Matrix operator/(const double scalar) const;
+        Matrix operator~() const;
+        Matrix& operator=(const Matrix& other);
+
+        double& operator()(int row, int col);
+        const double& operator()(int row, int col) const;
+
+        friend std::ostream& operator<<(std::ostream& os, const Matrix& other);
+
+        void print() const;
 
     private:
-    
+        std::vector<double> data;
+
+        int rows;
+        int cols;
+
 };
 
-
-
-
-
-#endif //Matrix
+#endif //MATRIX

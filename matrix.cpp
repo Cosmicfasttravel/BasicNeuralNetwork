@@ -1,467 +1,415 @@
 #include "matrix.h"
 #include <iostream>
+#include <random>
+#include <algorithm>
+#include <chrono>  
+#include <cmath>
 
-Matrix::Matrix() {}
 Matrix::Matrix(int rows, int cols){
-    if(rows >= 0 && cols >= 0) data.resize(rows, std::vector<double>(cols, 0));
-}
-
-double Matrix::getElement(int row, int col) const{
-    if(row >= getRows() || col >= getCols()) return 0;
-    if(row < 0 || col < 0) return 0;
-    return data[row][col];
-}
-double Matrix::getElement(int row, int col, const std::vector<std::vector<double>>& m) const{
-    if(row >= getRows(m) || col >= getCols(m)) return 0;
-    if(row < 0 || col < 0) return 0;
-    return m[row][col];
-}
-void Matrix::setElement(int row, int col, double value) {
-    if(row >= getRows() || col >= getCols()) return;
-    if(row < 0 || col < 0) return;
-    data[row][col] = value;
-}
-void Matrix::setElement(int row, int col, double value, std::vector<std::vector<double>>& m) const{
-    if(row >= getRows(m) || col >= getCols(m)) return;
-    if(row < 0 || col < 0) return;
-    m[row][col] = value;
-}
-
-int Matrix::getRows() const{
-    return data.size();
-}
-int Matrix::getRows(const std::vector<std::vector<double>>& m) const{
-    return m.size();
-}
-int Matrix::getCols() const{
-    return data[0].size();
-}
-int Matrix::getCols(const std::vector<std::vector<double>>& m) const{
-    return m[0].size();
-}
-
-void Matrix::transpose(){
-    std::vector<std::vector<double>> transposed(getCols(), std::vector<double>(getRows()));
-    for(int i = 0; i < data.size(); i++){
-        for (int j = 0; j < data[0].size(); j++){
-            transposed[j][i] = data[i][j];
-        }
+    if(rows < 0 || cols < 0){
+        throw std::out_of_range("Matrix dimensions cannot be negative!");
     }
-    data = transposed;
+
+    data.resize(rows * cols, 0.0);
+    this->rows = rows;
+    this->cols = cols;
 }
-void Matrix::transpose(std::vector<std::vector<double>>& m) const{
-    std::vector<std::vector<double>> transposed(getCols(), std::vector<double>(getRows()));
-    for(int i = 0; i < m.size(); i++){
-        for (int j = 0; j < m[0].size(); j++){
-            transposed[j][i] = m[i][j];
-        }
+
+double Matrix::getElement(int row, int col) const {
+    if(row >= getRows() || col >= getCols() || row < 0 || col < 0){
+        throw std::out_of_range("Matrix dimensions invalid!");
     }
-    m = transposed;
+
+    return data[row * getCols() + col];
+}
+void Matrix::setElement(int row, int col, double value){
+    if(row >= getRows() || col >= getCols() || row < 0 || col < 0){
+        throw std::out_of_range("Matrix dimensions not in range!");
+    }
+
+    data[row * getCols() + col] = value;
 }
 
-void Matrix::add(const std::vector<std::vector<double>>& other){
-    if(!(getRows() == getRows(other) && getCols() == getCols(other))) return;
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
+int Matrix::getRows() const {
+    return rows;
+}
+int Matrix::getCols() const {
+    return cols;
+}
 
+Matrix Matrix::sumRows() const {
+    Matrix result(1, getCols());
+
+    for(int i = 0; i < getCols(); i++){
+        double sum = 0;
+        for(int j = 0; j < getRows(); j++){
+            sum += getElement(j, i);
+        }
+        result.setElement(0, i, sum);
+    }
+    return result;
+}
+
+Matrix Matrix::transpose() const {
+    Matrix transposed(getCols(), getRows());
     for(int i = 0; i < getRows(); i++){
         for(int j = 0; j < getCols(); j++){
-            setElement(i, j, getElement(i, j) + getElement(i, j, other), result);
+            transposed.data[j * getRows() + i] = data[i * getCols() + j];
         }
     }
-    data = result;
+    return transposed;
 }
-void Matrix::add(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const{
-    if(!(getRows(m) == getRows(other) && getCols(m) == getCols(other))) return;
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
 
-    for(int i = 0; i < getRows(m); i++){
-        for(int j = 0; j < getCols(m); j++){
-            setElement(i, j, getElement(i, j, m) + getElement(i, j, other), result);
-        }
+Matrix Matrix::add(const Matrix& other) const {
+    if(!(getRows() == other.getRows() && getCols() == other.getCols())){
+        throw std::invalid_argument("Matrices cannot be added!");
     }
-    m = result;
-}
-void Matrix::subtract(const std::vector<std::vector<double>>& other){
-    if(!(getRows() == getRows(other) && getCols() == getCols(other))) return;
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
 
+    Matrix result(getRows(), getCols());
     for(int i = 0; i < getRows(); i++){
         for(int j = 0; j < getCols(); j++){
-            setElement(i, j, getElement(i, j) - getElement(i, j, other), result);
+            result.setElement(i, j, getElement(i, j) + other.getElement(i, j));
         }
     }
-    data = result;
+    return result;
 }
-void Matrix::subtract(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const{
-    if(!(getRows(m) == getRows(other) && getCols(m) == getCols(other))) return;
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
+Matrix Matrix::subtract(const Matrix& other) const {
+    if(!(getRows() == other.getRows() && getCols() == other.getCols())){
+        throw std::invalid_argument("Matrices cannot be subtracted!");
+    }
 
-    for(int i = 0; i < getRows(m); i++){
-        for(int j = 0; j < getCols(m); j++){
-            setElement(i, j, getElement(i, j, m) - getElement(i, j, other), result);
+    Matrix result(getRows(), getCols());
+    for(int i = 0; i < getRows(); i++){
+        for(int j = 0; j < getCols(); j++){
+            result.setElement(i, j, getElement(i, j) - other.getElement(i, j));
         }
     }
-    m = result;
+    return result;
 }
-void Matrix::multiply(const std::vector<std::vector<double>>& other){
-    if(!(getCols() == getRows(other))) {
-        std::cerr << "Matrices cannot be multiplied!"; 
-        return;
+Matrix Matrix::multiply(const Matrix& other) const {
+    if(!(getCols() == other.getRows())){
+        throw std::invalid_argument("Matrices cannot be multiplied!");
     }
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols(other)));
+    Matrix result(getRows(), other.getCols());
 
     for(int i = 0; i < getRows(); i++){
-        for(int j = 0; j < getCols(other); j++){
+        for(int j = 0; j < other.getCols(); j++){
             double sum = 0;
-            for(int k = 0; k < getRows(other); k++){
-                sum += getElement(i, k) * getElement(k, j, other);
+            for(int k = 0; k < other.getRows(); k++){
+                sum += getElement(i, k) * other.getElement(k, j);
             }
-            setElement(i, j, sum, result);
+            result.setElement(i, j, sum);
         }
     }
-    data = result;
+    return result;
 }
-void Matrix::multiply(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const{
-    if(!(getCols() == getRows(other))) {
-        std::cerr << "Matrices cannot be multiplied!"; 
-        return;
+Matrix Matrix::elementMultiply(const Matrix& other) const {
+    if(!(getRows() == other.getRows() && getCols() == other.getCols())){
+        throw std::invalid_argument("Matrices cannot be multiplied!");
     }
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols(other)));
 
+    Matrix result(getRows(), getCols());
     for(int i = 0; i < getRows(); i++){
-        for(int j = 0; j < getCols(other); j++){
-            double sum = 0;
-            for(int k = 0; k < getRows(other); k++){
-                sum += getElement(i, k) * getElement(k, j, other);
-            }
-            setElement(i, j, sum, result);
+        for(int j = 0; j < getCols(); j++){
+            result.setElement(i, j, getElement(i, j) * other.getElement(i, j));
         }
     }
-    m = result;
+    return result;
 }
-void Matrix::elementMultiply(const std::vector<std::vector<double>>& other){
-    if(!(getRows() == getRows(other) && getCols() == getCols(other))) return;
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
+
+Matrix Matrix::add(const double scalar) const {
+    Matrix result(getRows(), getCols());
+    for(int i = 0; i < getRows(); i++){
+        for(int j = 0; j < getCols(); j++){
+            result.setElement(i, j, getElement(i, j) + scalar);
+        }
+    }
+    return result;
+}
+Matrix Matrix::subtract(const double scalar) const {
+    Matrix result(getRows(), getCols());
+    for(int i = 0; i < getRows(); i++){
+        for(int j = 0; j < getCols(); j++){
+            result.setElement(i, j, getElement(i, j) - scalar);
+        }
+    }
+    return result;
+}
+Matrix Matrix::multiply(const double scalar) const {
+    Matrix result(getRows(), getCols());
+    for(int i = 0; i < getRows(); i++){
+        for(int j = 0; j < getCols(); j++){
+            result.setElement(i, j, getElement(i, j) * scalar);
+        }
+    }
+    return result;
+}
+Matrix Matrix::divide(const double scalar) const {
+    if(scalar == 0) {
+        throw std::domain_error("Divided by 0!");
+    }
+
+    Matrix result(getRows(), getCols());
+    for(int i = 0; i < getRows(); i++){
+        for(int j = 0; j < getCols(); j++){
+            result.setElement(i, j, getElement(i, j) / scalar);
+        }
+    }
+    return result;
+}
+
+Matrix Matrix::broadcastAdd(const Matrix& other) const {
+    Matrix result(getRows(), getCols());
+
+    if(other.getRows() == 1 && other.getCols() == getCols()){
+        for(int i = 0; i < getRows(); i++){
+            for(int j = 0; j < getCols(); j++){
+                result.setElement(i, j, getElement(i, j) + other.getElement(0, j));
+            }
+        }
+    }
+    else if(other.getCols() == 1 && other.getRows() == getRows()){
+        for(int i = 0; i < getRows(); i++){
+            for(int j = 0; j < getCols(); j++){
+                result.setElement(i, j, getElement(i, j) + other.getElement(i, 0));
+            }
+        }
+    }
+    else{
+        throw std::invalid_argument("Matrices cannot be broadcasted!");
+    }
+    return result;
+}
+Matrix Matrix::broadcastSubtract(const Matrix& other) const {
+    Matrix result(getRows(), getCols());
+
+    if(other.getRows() == 1 && other.getCols() == getCols()){
+        for(int i = 0; i < getRows(); i++){
+            for(int j = 0; j < getCols(); j++){
+                result.setElement(i, j, getElement(i, j) - other.getElement(0, j));
+            }
+        }
+    }
+    else if(other.getCols() == 1 && other.getRows() == getRows()){
+        for(int i = 0; i < getRows(); i++){
+            for(int j = 0; j < getCols(); j++){
+                result.setElement(i, j, getElement(i, j) - other.getElement(i, 0));
+            }
+        }
+    }
+    else{
+        throw std::invalid_argument("Matrices cannot be broadcasted!");
+    }
+    return result;
+}
+Matrix Matrix::broadcastMultiply(const Matrix& other) const {
+    Matrix result(getRows(), getCols());
+
+    if(other.getRows() == 1 && other.getCols() == getCols()){
+        for(int i = 0; i < getRows(); i++){
+            for(int j = 0; j < getCols(); j++){
+                result.setElement(i, j, getElement(i, j) * other.getElement(0, j));
+            }
+        }
+    }
+    else if(other.getCols() == 1 && other.getRows() == getRows()){
+        for(int i = 0; i < getRows(); i++){
+            for(int j = 0; j < getCols(); j++){
+                result.setElement(i, j, getElement(i, j) * other.getElement(i, 0));
+            }
+        }
+    }
+    else{
+        throw std::invalid_argument("Matrices cannot be broadcasted!");
+    }
+    return result;
+}
+Matrix Matrix::broadcastDivide(const Matrix& other) const {
+    for(int i = 0; i < other.getRows(); i++){
+        for(int j = 0; j < other.getCols(); j++){
+            if(other.getElement(i, j) == 0){
+                throw std::domain_error("Divided by 0!");
+            }
+        }
+    }
+
+    Matrix result(getRows(), getCols());
+
+    if(other.getRows() == 1 && other.getCols() == getCols()){
+        for(int i = 0; i < getRows(); i++){
+            for(int j = 0; j < getCols(); j++){
+                result.setElement(i, j, getElement(i, j) / other.getElement(0, j));
+            }
+        }
+    }
+    else if(other.getCols() == 1 && other.getRows() == getRows()){
+        for(int i = 0; i < getRows(); i++){
+            for(int j = 0; j < getCols(); j++){
+                result.setElement(i, j, getElement(i, j) / other.getElement(i, 0));
+            }
+        }
+    }
+    else{
+        throw std::invalid_argument("Matrices cannot be broadcasted!");
+    }
+    return result;
+}
+
+Matrix Matrix::relu() const {
+    Matrix result(getRows(), getCols());
 
     for(int i = 0; i < getRows(); i++){
         for(int j = 0; j < getCols(); j++){
-            setElement(i, j, getElement(i, j) * getElement(i, j, other), result);
+            result.setElement(i, j, std::max(0.0, getElement(i, j)));
         }
     }
-    data = result;
+    return result;
 }
-void Matrix::elementMultiply(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const{
-    if(!(getRows(m) == getRows(other) && getCols(m) == getCols(other))) return;
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
+Matrix Matrix::reluDerivative() const {
+    Matrix result(getRows(), getCols());
 
-    for(int i = 0; i < getRows(m); i++){
-        for(int j = 0; j < getCols(m); j++){
-            setElement(i, j, getElement(i, j, m) * getElement(i, j, other), result);
-        }
-    }
-    m = result;
-}
-
-void Matrix::scalarAdd(double scalar){
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
     for(int i = 0; i < getRows(); i++){
         for(int j = 0; j < getCols(); j++){
-            setElement(i, j, getElement(i, j) + scalar, result);
+            double element = getElement(i, j);
+            if(element <= 0) result.setElement(i, j, 0.0);
+            else if (element > 0) result.setElement(i, j, 1.0);
         }
     }
-    data = result;
+    return result;
 }
-void Matrix::scalarAdd(double scalar, std::vector<std::vector<double>>& m) const{
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
-    for(int i = 0; i < getRows(m); i++){
-        for(int j = 0; j < getCols(m); j++){
-            setElement(i, j, getElement(i, j, m) + scalar, result);
-        }
-    }
-    m = result;
-}
-void Matrix::scalarSub(double scalar){
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
+
+Matrix Matrix::sigmoid() const {
+    Matrix result(getRows(), getCols());
+
     for(int i = 0; i < getRows(); i++){
         for(int j = 0; j < getCols(); j++){
-            setElement(i, j, getElement(i, j) - scalar, result);
+            result.setElement(i, j, 1.0 / (1.0 + std::exp(-1.0 * getElement(i ,j))));
         }
     }
-    data = result;
+    return result;
 }
-void Matrix::scalarSub(double scalar, std::vector<std::vector<double>>& m) const{
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
-    for(int i = 0; i < getRows(m); i++){
-        for(int j = 0; j < getCols(m); j++){
-            setElement(i, j, getElement(i, j, m) - scalar, result);
-        }
-    }
-    m = result;
-}
-void Matrix::scalarMultiply(double scalar){
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
+Matrix Matrix::sigmoidDerivative() const {
+    Matrix result(getRows(), getCols());
+
     for(int i = 0; i < getRows(); i++){
         for(int j = 0; j < getCols(); j++){
-            setElement(i, j, getElement(i, j) * scalar, result);
+            double x = getElement(i, j);
+            double sigmoidValue = (x >= 0.0) ? 1.0 / (1.0 + std::exp(-x)) : std::exp(x) / (1.0 + std::exp(x));
+            result.setElement(i, j, sigmoidValue * (1.0 - sigmoidValue));
         }
     }
-    data = result;
+    return result;
 }
-void Matrix::scalarMultiply(double scalar, std::vector<std::vector<double>>& m) const{
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
-    for(int i = 0; i < getRows(m); i++){
-        for(int j = 0; j < getCols(m); j++){
-            setElement(i, j, getElement(i, j, m) * scalar, result);
-        }
+
+Matrix Matrix::mse(const Matrix& other) const {
+    Matrix result = other - *(this);
+    result = result.elementMultiply(result);
+    return result;
+}
+Matrix Matrix::mseDerivative(const Matrix& other) const {
+    return *(this) - other;
+}
+
+Matrix Matrix::getSubmatrix(int startRow, int amountRows) const {
+    if(startRow < 0 || startRow + amountRows > getRows()){
+        throw std::out_of_range("Cannot get submatrix!");
     }
-    m = result;
-}
-void Matrix::scalarDivide(double scalar){
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
-    for(int i = 0; i < getRows(); i++){
+    Matrix result(amountRows, getCols());
+    for(int i = 0; i < amountRows; i++){
         for(int j = 0; j < getCols(); j++){
-            setElement(i, j, getElement(i, j) / scalar, result);
+            result.setElement(i, j, getElement(startRow + i, j));
         }
     }
-    data = result;
-}
-void Matrix::scalarDivide(double scalar, std::vector<std::vector<double>>& m) const{
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
-    for(int i = 0; i < getRows(m); i++){
-        for(int j = 0; j < getCols(m); j++){
-            setElement(i, j, getElement(i, j, m) / scalar, result);
-        }
-    }
-    m = result;
-}
-
-void Matrix::broadcastAdd(const std::vector<std::vector<double>>& other){
-    if(!(getRows(other) == 1 || getCols(other) == 1)) return;
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
-
-    if(getRows(other) == 1 && getCols(other) == getCols()){
-        for(int i = 0; i < getRows(); i++){
-            for(int j = 0; j < getCols(); j++){
-                setElement(i, j, getElement(i, j) + getElement(0, j, other), result);
-            }
-        }
-    }
-    else if(getCols(other) == 1 && getRows(other) == getRows()){
-        for(int i = 0; i < getRows(); i++){
-            for(int j = 0; j < getCols(); j++){
-                setElement(i, j, getElement(i, j) + getElement(i, 0, other), result);
-            }
-        }
-    }
-    else{
-        return;
-    }
-    data = result;
-}
-void Matrix::broadcastAdd(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const{
-    if(!(getRows(other) == 1 || getCols(other) == 1)) return;
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
-
-    if(getRows(other) == 1 && getCols(other) == getCols(m)){
-        for(int i = 0; i < getRows(m); i++){
-            for(int j = 0; j < getCols(m); j++){
-                setElement(i, j, getElement(i, j, m) + getElement(0, j, other), result);
-            }
-        }
-    }
-    else if(getCols(other) == 1 && getRows(other) == getRows(m)){
-        for(int i = 0; i < getRows(m); i++){
-            for(int j = 0; j < getCols(m); j++){
-                setElement(i, j, getElement(i, j, m) + getElement(i, 0, other), result);
-            }
-        }
-    }
-    else{
-        return;
-    }
-    m = result;
-}
-void Matrix::broadcastSub(const std::vector<std::vector<double>>& other){
-    if(!(getRows(other) == 1 || getCols(other) == 1)) return;
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
-
-    if(getRows(other) == 1 && getCols(other) == getCols()){
-        for(int i = 0; i < getRows(); i++){
-            for(int j = 0; j < getCols(); j++){
-                setElement(i, j, getElement(i, j) - getElement(0, j, other), result);
-            }
-        }
-    }
-    else if(getCols(other) == 1 && getRows(other) == getRows()){
-        for(int i = 0; i < getRows(); i++){
-            for(int j = 0; j < getCols(); j++){
-                setElement(i, j, getElement(i, j) - getElement(i, 0, other), result);
-            }
-        }
-    }
-    else{
-        return;
-    }
-    data = result;
-}
-void Matrix::broadcastSub(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const{
-    if(!(getRows(other) == 1 || getCols(other) == 1)) return;
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
-
-    if(getRows(other) == 1 && getCols(other) == getCols(m)){
-        for(int i = 0; i < getRows(m); i++){
-            for(int j = 0; j < getCols(m); j++){
-                setElement(i, j, getElement(i, j, m) - getElement(0, j, other), result);
-            }
-        }
-    }
-    else if(getCols(other) == 1 && getRows(other) == getRows(m)){
-        for(int i = 0; i < getRows(m); i++){
-            for(int j = 0; j < getCols(m); j++){
-                setElement(i, j, getElement(i, j, m) - getElement(i, 0, other), result);
-            }
-        }
-    }
-    else{
-        return;
-    }
-    m = result;
-}
-void Matrix::broadcastMultiply(const std::vector<std::vector<double>>& other){
-    if(!(getRows(other) == 1 || getCols(other) == 1)) return;
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
-
-    if(getRows(other) == 1 && getCols(other) == getCols()){
-        for(int i = 0; i < getRows(); i++){
-            for(int j = 0; j < getCols(); j++){
-                setElement(i, j, getElement(i, j) * getElement(0, j, other), result);
-            }
-        }
-    }
-    else if(getCols(other) == 1 && getRows(other) == getRows()){
-        for(int i = 0; i < getRows(); i++){
-            for(int j = 0; j < getCols(); j++){
-                setElement(i, j, getElement(i, j) * getElement(i, 0, other), result);
-            }
-        }
-    }
-    else{
-        return;
-    }
-    data = result;
-}
-void Matrix::broadcastMultiply(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const{
-    if(!(getRows(other) == 1 || getCols(other) == 1)) return;
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
-
-    if(getRows(other) == 1 && getCols(other) == getCols(m)){
-        for(int i = 0; i < getRows(m); i++){
-            for(int j = 0; j < getCols(m); j++){
-                setElement(i, j, getElement(i, j, m) * getElement(0, j, other), result);
-            }
-        }
-    }
-    else if(getCols(other) == 1 && getRows(other) == getRows(m)){
-        for(int i = 0; i < getRows(m); i++){
-            for(int j = 0; j < getCols(m); j++){
-                setElement(i, j, getElement(i, j, m) * getElement(i, 0, other), result);
-            }
-        }
-    }
-    else{
-        return;
-    }
-    m = result;
-}
-void Matrix::broadcastDivide(const std::vector<std::vector<double>>& other){
-    if(!(getRows(other) == 1 || getCols(other) == 1)) return;
-    std::vector<std::vector<double>> result(getRows(), std::vector<double>(getCols()));
-
-    if(getRows(other) == 1 && getCols(other) == getCols()){
-        for(int i = 0; i < getRows(); i++){
-            for(int j = 0; j < getCols(); j++){
-                setElement(i, j, getElement(i, j) / getElement(0, j, other), result);
-            }
-        }
-    }
-    else if(getCols(other) == 1 && getRows(other) == getRows()){
-        for(int i = 0; i < getRows(); i++){
-            for(int j = 0; j < getCols(); j++){
-                setElement(i, j, getElement(i, j) / getElement(i, 0, other), result);
-            }
-        }
-    }
-    else{
-        return;
-    }
-    data = result;
-}
-void Matrix::broadcastDivide(const std::vector<std::vector<double>>& other, std::vector<std::vector<double>>& m) const{
-    if(!(getRows(other) == 1 || getCols(other) == 1)) return;
-    std::vector<std::vector<double>> result(getRows(m), std::vector<double>(getCols(m)));
-
-    if(getRows(other) == 1 && getCols(other) == getCols(m)){
-        for(int i = 0; i < getRows(m); i++){
-            for(int j = 0; j < getCols(m); j++){
-                setElement(i, j, getElement(i, j, m) / getElement(0, j, other), result);
-            }
-        }
-    }
-    else if(getCols(other) == 1 && getRows(other) == getRows(m)){
-        for(int i = 0; i < getRows(m); i++){
-            for(int j = 0; j < getCols(m); j++){
-                setElement(i, j, getElement(i, j, m) / getElement(i, 0, other), result);
-            }
-        }
-    }
-    else{
-        return;
-    }
-    m = result;
-}
-
-std::vector<std::vector<double>> Matrix::operator+(const std::vector<std::vector<double>>& other) const{
-    std::vector<std::vector<double>> result = this->data;
-    add(other, result);
     return result;
 }
-std::vector<std::vector<double>> Matrix::operator+(const double scalar) const{
-    std::vector<std::vector<double>> result = this->data;
-    scalarAdd(scalar, result);
-    return result;
+Matrix Matrix::shuffle() const {
+    unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
+    return shuffle(seed);
 }
-std::vector<std::vector<double>> Matrix::operator-(const std::vector<std::vector<double>>& other) const{
-    std::vector<std::vector<double>> result = this->data;
-    subtract(other, result);
-    return result;
-}
-std::vector<std::vector<double>> Matrix::operator-(const double scalar) const{
-    std::vector<std::vector<double>> result = this->data;
-    scalarSub(scalar, result);
-    return result;
-}
-std::vector<std::vector<double>> Matrix::operator*(const std::vector<std::vector<double>>& other) const{
-    std::vector<std::vector<double>> result = this->data;
-    multiply(other, result);
-    return result;
-}
-std::vector<std::vector<double>> Matrix::operator*(const double scalar) const{
-    std::vector<std::vector<double>> result = this->data;
-    scalarMultiply(scalar, result);
-    return result;
-}
-std::vector<std::vector<double>> Matrix::operator/(const double scalar) const{
-    std::vector<std::vector<double>> result = this->data;
-    scalarDivide(scalar, result);
-    return result;
-}
-std::vector<std::vector<double>> Matrix::operator~() const{
-    std::vector<std::vector<double>> result = this->data;
-    transpose(result);
+Matrix Matrix::shuffle(unsigned seed) const {
+    std::vector<int> arr(getRows());
+    for(int i = 0; i < getRows(); i++){
+        arr[i] = i;
+    }
+    std::shuffle(arr.begin(), arr.end(), std::default_random_engine(seed));
+
+    Matrix result(getRows(), getCols());
+    for(int i = 0; i < getRows(); i++){
+        int index = arr[i];
+        for(int j = 0; j < getCols(); j++){
+            result.setElement(i, j, getElement(index, j));
+        }
+    }
     return result;
 }
 
-void Matrix::print() const{
+Matrix Matrix::operator+(const Matrix& other) const {
+    return add(other);
+}
+Matrix Matrix::operator+(const double scalar) const {
+    return add(scalar);
+}
+Matrix Matrix::operator-(const Matrix& other) const {
+    return subtract(other);
+}
+Matrix Matrix::operator-(const double scalar) const {
+    return subtract(scalar);
+}
+Matrix Matrix::operator*(const Matrix& other) const {
+    return multiply(other);
+}
+Matrix Matrix::operator*(const double scalar) const {
+    return multiply(scalar);
+}
+Matrix Matrix::operator/(const double scalar) const {
+    return divide(scalar);
+}
+Matrix Matrix::operator~() const {
+    return transpose();
+}
+Matrix& Matrix::operator=(const Matrix& other) {
+    if(this == &other) return *this;
+    rows = other.rows;
+    cols = other.cols;
+    data = other.data;
+    return *this;
+}
+
+double& Matrix::operator()(int row, int col){
+    if(row >= getRows() || col >= getCols() || row < 0 || col < 0){
+        throw std::out_of_range("Matrix dimensions out of bounds!");
+    }
+    return data[row * getCols() + col];
+}
+const double& Matrix::operator()(int row, int col) const {
+    if(row >= getRows() || col >= getCols() || row < 0 || col < 0){
+        throw std::out_of_range("Matrix dimensions out of bounds!");
+    }
+    return data[row * getCols() + col];
+}
+
+std::ostream& operator<<(std::ostream& os, const Matrix& other){
+    int rows = other.getRows();
+    int cols = other.getCols();
+
+    os << "[";
+    for(int i = 0; i < rows; i++){
+        if(i > 0) os << " ";
+        os << "[";
+
+        for(int j = 0; j < cols; j++){
+            os << other.getElement(i, j);
+            if(j < cols - 1) os << ", ";
+        }
+        os << "]";
+        if(i < rows - 1) os << "\n";
+    }
+    os << "]";
+    os << "\n";
+    return os;
+}
+
+void Matrix::print() const {
     int rows = getRows();
     int cols = getCols();
 
@@ -480,24 +428,3 @@ void Matrix::print() const{
     std::cout << "]";
     std::cout << "\n";
 }
-void Matrix::print(std::vector<std::vector<double>>& m) const{
-    int rows = getRows(m);
-    int cols = getCols(m);
-
-    std::cout << "[";
-    for(int i = 0; i < rows; i++){
-        if(i > 0) std::cout << " ";
-        std::cout << "[";
-
-        for(int j = 0; j < cols; j++){
-            std::cout << getElement(i, j, m);
-            if(j < cols - 1) std::cout << ", ";
-        }
-        std::cout << "]";
-        if(i < rows - 1) std::cout << "\n";
-    }
-    std::cout << "]";
-    std::cout << "\n";
-}
-
-
