@@ -1,5 +1,8 @@
 #include "matrix2.h"
 #include <iostream>
+#include <random>
+#include <algorithm>
+#include <chrono>  
 #include <cmath>
 
 Matrix::Matrix(int rows, int cols){
@@ -32,6 +35,19 @@ int Matrix::getRows() const {
 }
 int Matrix::getCols() const {
     return cols;
+}
+
+Matrix Matrix::sumRows() const {
+    Matrix result(1, getCols());
+
+    for(int i = 0; i < getCols(); i++){
+        double sum = 0;
+        for(int j = 0; j < getRows(); j++){
+            sum += getElement(j, i);
+        }
+        result.setElement(0, i, sum);
+    }
+    return result;
 }
 
 Matrix Matrix::transpose() const {
@@ -249,12 +265,37 @@ Matrix Matrix::relu() const {
     }
     return result;
 }
+Matrix Matrix::reluDerivative() const {
+    Matrix result(getRows(), getCols());
+
+    for(int i = 0; i < getRows(); i++){
+        for(int j = 0; j < getCols(); j++){
+            double element = getElement(i, j);
+            if(element <= 0) result.setElement(i, j, 0.0);
+            else if (element > 0) result.setElement(i, j, 1.0);
+        }
+    }
+    return result;
+}
+
 Matrix Matrix::sigmoid() const {
     Matrix result(getRows(), getCols());
 
     for(int i = 0; i < getRows(); i++){
         for(int j = 0; j < getCols(); j++){
             result.setElement(i, j, 1.0 / (1.0 + std::exp(-1.0 * getElement(i ,j))));
+        }
+    }
+    return result;
+}
+Matrix Matrix::sigmoidDerivative() const {
+    Matrix result(getRows(), getCols());
+
+    for(int i = 0; i < getRows(); i++){
+        for(int j = 0; j < getCols(); j++){
+            double x = getElement(i, j);
+            double sigmoidValue = (x >= 0.0) ? 1.0 / (1.0 + std::exp(-x)) : std::exp(x) / (1.0 + std::exp(x));
+            result.setElement(i, j, sigmoidValue * (1.0 - sigmoidValue));
         }
     }
     return result;
@@ -282,7 +323,24 @@ Matrix Matrix::getSubmatrix(int startRow, int amountRows) const {
     return result;
 }
 Matrix Matrix::shuffle() const {
-    
+    unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
+    return shuffle(seed);
+}
+Matrix Matrix::shuffle(unsigned seed) const {
+    std::vector<int> arr(getRows());
+    for(int i = 0; i < getRows(); i++){
+        arr[i] = i;
+    }
+    std::shuffle(arr.begin(), arr.end(), std::default_random_engine(seed));
+
+    Matrix result(getRows(), getCols());
+    for(int i = 0; i < getRows(); i++){
+        int index = arr[i];
+        for(int j = 0; j < getCols(); j++){
+            result.setElement(i, j, getElement(index, j));
+        }
+    }
+    return result;
 }
 
 Matrix Matrix::operator+(const Matrix& other) const {

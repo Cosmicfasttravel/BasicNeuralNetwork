@@ -11,6 +11,8 @@ class Matrix{
 
         int getRows() const;
         int getCols() const;
+        
+        Matrix sumRows() const;
 
         Matrix transpose() const;
         Matrix add(const Matrix& other) const;
@@ -29,13 +31,17 @@ class Matrix{
         Matrix broadcastDivide(const Matrix& other) const;
 
         Matrix relu() const;
+        Matrix reluDerivative() const;
         Matrix sigmoid() const;
+        Matrix sigmoidDerivative() const;
 
         Matrix mse(const Matrix& other) const;
         Matrix mseDerivative(const Matrix& other) const;
 
         Matrix getSubmatrix(int startRow, int amountRows) const;
+
         Matrix shuffle() const;
+        Matrix shuffle(unsigned seed) const;
 
         Matrix operator+(const Matrix& other) const;
         Matrix operator+(const double scalar) const;
@@ -62,4 +68,4 @@ class Matrix{
 
 };
 
-#endif MATRIX
+#endif //MATRIX
