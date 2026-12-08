@@ -44,7 +44,6 @@ class Matrix{
         Matrix shuffle(unsigned seed) const;
 
         void randomize(double min, double max);
-        double mean() const;
 
         Matrix operator+(const Matrix& other) const;
         Matrix operator+(const double scalar) const;
@@ -62,6 +61,8 @@ class Matrix{
         friend std::ostream& operator<<(std::ostream& os, const Matrix& other);
 
         void print() const;
+        void printShape(const std::string label = "") const;
+        double mean() const;
 
     private:
         std::vector<double> data;

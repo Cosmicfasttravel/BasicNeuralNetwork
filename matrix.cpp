@@ -354,15 +354,6 @@ void Matrix::randomize(double min, double max){
     }
 }
 
-double Matrix::mean() const {
-    double sum = 0;
-    for(int i = 0; i < getRows(); i++){
-        for(int j = 0; j < getCols(); j++){
-            sum += getElement(i, j);
-        }
-    }
-    return (sum) / (getRows() * getCols());
-}
 
 Matrix Matrix::operator+(const Matrix& other) const {
     return add(other);
@@ -448,4 +439,18 @@ void Matrix::print() const {
     }
     std::cout << "]";
     std::cout << "\n";
+}
+
+void Matrix::printShape(const std;:string label = "") const {
+    std::cout << label << ": " << "(" << getRows() << " x " << getCols() << ")";
+}
+
+double Matrix::mean() const {
+    double sum = 0;
+    for(int i = 0; i < getRows(); i++){
+        for(int j = 0; j < getCols(); j++){
+            sum += getElement(i, j);
+        }
+    }
+    return (sum) / (getRows() * getCols());
 }
