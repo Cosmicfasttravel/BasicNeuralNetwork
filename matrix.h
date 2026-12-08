@@ -1,6 +1,8 @@
 #ifndef MATRIX
 #define MATRIX
 #include <vector>
+#include <string>
+#include <ostream>
 
 class Matrix{
     public:
@@ -11,6 +13,8 @@ class Matrix{
 
         int getRows() const;
         int getCols() const;
+        void setRows(int rows);
+        void setCols(int cols);
         
         Matrix sumRows() const;
 

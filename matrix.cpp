@@ -37,6 +37,13 @@ int Matrix::getCols() const {
     return cols;
 }
 
+void Matrix::setRows(int rows){
+    this->rows = rows;
+}
+void Matrix::setCols(int cols){
+    this->cols = cols;
+}
+
 Matrix Matrix::sumRows() const {
     Matrix result(1, getCols());
 
@@ -57,6 +64,8 @@ Matrix Matrix::transpose() const {
             transposed.data[j * getRows() + i] = data[i * getCols() + j];
         }
     }
+    transposed.setRows(cols);
+    transposed.setCols(rows);
     return transposed;
 }
 
@@ -145,10 +154,7 @@ Matrix Matrix::multiply(const double scalar) const {
     return result;
 }
 Matrix Matrix::divide(const double scalar) const {
-    if(scalar == 0) {
-        throw std::domain_error("Divided by 0!");
-    }
-
+    if(scalar == 0) throw std::domain_error("Divided by 0!");
     Matrix result(getRows(), getCols());
     for(int i = 0; i < getRows(); i++){
         for(int j = 0; j < getCols(); j++){
@@ -441,7 +447,7 @@ void Matrix::print() const {
     std::cout << "\n";
 }
 
-void Matrix::printShape(const std;:string label = "") const {
+void Matrix::printShape(const std::string label) const {
     std::cout << label << ": " << "(" << getRows() << " x " << getCols() << ")";
 }
 

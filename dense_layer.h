@@ -1,15 +1,24 @@
 #ifndef DENSE
 #define DENSE
 #include "matrix.h"
+#include <string>
 
-class Dense{
+class DenseLayer{
     public:
-        Dense(size_t inputSize, size_t outputSize);
+        DenseLayer(size_t inputSize, size_t outputSize, std::string activationType);
 
         Matrix forward(const Matrix& input);
-        Matrix backward(const Matrix& outputGradient, double learningRate)           
+        Matrix backward(const Matrix& outputGradient, double learningRate);
 
-}
+    private:
+        Matrix weights;
+        Matrix biases;
+        
+        Matrix lastInput;
+        Matrix lastZ;
+
+        std::string activation;
+};
 
 
 #endif //DENSE
