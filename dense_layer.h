@@ -4,10 +4,10 @@
 
 class Dense{
     public:
-        Dense(size_t input_size, size_t output_size);
+        Dense(size_t inputSize, size_t outputSize);
 
         Matrix forward(const Matrix& input);
-        Matrix backward(const Matrix& output_gradient, double learning_rate);
+        Matrix backward(const Matrix& outputGradient, double learningRate)           
 
 }
 
