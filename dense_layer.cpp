@@ -5,7 +5,7 @@ DenseLayer::DenseLayer(size_t inputSize, size_t outputSize, std::string activati
     {
         double limit = std::sqrt(1.0 / inputSize);
         weights.randomize(-limit, limit);
-        biases.randomize(-0.1, 0.1);
+        biases.randomize(0.01, 0.1);
     }
     
 
@@ -36,4 +36,9 @@ Matrix DenseLayer::backward(const Matrix& outputGradient, double learningRate){
     biases = biases - (db * learningRate);
 
     return dInput;
+}
+
+void DenseLayer::set(const Matrix& weights, const Matrix& biases){
+    this->weights = weights;
+    this->biases = biases;
 }

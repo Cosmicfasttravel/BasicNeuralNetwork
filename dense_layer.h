@@ -10,6 +10,7 @@ class DenseLayer{
         Matrix forward(const Matrix& input);
         Matrix backward(const Matrix& outputGradient, double learningRate);
 
+        void set(const Matrix& weights, const Matrix& biases);
     private:
         Matrix weights;
         Matrix biases;
