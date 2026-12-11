@@ -38,7 +38,3 @@ Matrix DenseLayer::backward(const Matrix& outputGradient, double learningRate){
     return dInput;
 }
 
-void DenseLayer::set(const Matrix& weights, const Matrix& biases){
-    this->weights = weights;
-    this->biases = biases;
-}
