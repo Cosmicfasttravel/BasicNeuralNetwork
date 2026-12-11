@@ -78,4 +78,27 @@ private:
   int cols;
 };
 
+// Declare with MatrixNode* node = new MatrixNode(params);
+struct MatrixNode {
+  std::string filename;
+  Matrix &matrix;
+  MatrixNode *next;
+
+  MatrixNode(const std::string file, Matrix &m, MatrixNode *nextNode = nullptr)
+      : filename(file), matrix(m), next(nextNode) {};
+
+  ~MatrixNode() {
+    MatrixNode *current;
+    while (current != nullptr) {
+      MatrixNode *nextNode = current->next;
+      current->next = nullptr;
+      delete current;
+      current = nextNode;
+    }
+  }
+};
+
+void importAll(MatrixNode *head);
+void exportAll(MatrixNode *head);
+
 #endif // MATRIX

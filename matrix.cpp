@@ -503,3 +503,19 @@ void Matrix::exportMatrix(const std::string filename) const {
   }
   file << "}";
 }
+
+void importAll(MatrixNode *head) {
+  MatrixNode *current = head;
+  while (current != nullptr) {
+    current->matrix.importMatrix(current->filename);
+    current = current->next;
+  }
+}
+
+void exportAll(MatrixNode *head) {
+  MatrixNode *current = head;
+  while (current != nullptr) {
+    current->matrix.exportMatrix(current->filename);
+    current = current->next;
+  }
+}
