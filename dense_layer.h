@@ -3,22 +3,27 @@
 #include "matrix.h"
 #include <string>
 
-class DenseLayer{
-    public:
-        DenseLayer(size_t inputSize, size_t outputSize, std::string activationType);
+class DenseLayer {
+public:
+  DenseLayer(size_t inputSize, size_t outputSize, std::string activationType);
 
-        Matrix forward(const Matrix& input);
-        Matrix backward(const Matrix& outputGradient, double learningRate);
+  Matrix forward(const Matrix &input);
+  Matrix backward(const Matrix &outputGradient, double learningRate);
 
-    private:
-        Matrix weights;
-        Matrix biases;
-        
-        Matrix lastInput;
-        Matrix lastZ;
+  void loadWeights(std::string filename);
+  void loadBiases(std::string filename);
 
-        std::string activation;
+  void exportWeights(std::string filename);
+  void exportBiases(std::string filename);
+
+private:
+  Matrix weights;
+  Matrix biases;
+
+  Matrix lastInput;
+  Matrix lastZ;
+
+  std::string activation;
 };
 
-
-#endif //DENSE
+#endif // DENSE

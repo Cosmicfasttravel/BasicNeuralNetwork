@@ -449,45 +449,57 @@ void Matrix::importMatrix(const std::string filename) {
   if (!file.is_open())
     throw std::invalid_argument("Filename does not exist or failed to open!");
 
-  std::string result;
+  std::string result, extra;
+  if (!std::getline(file, result))
+    throw std::invalid_argument("File is empty");
+  if (std::getline(file, extra))
+    throw std::invalid_argument("File contains multiple matrices");
 
-  int count = 0;
-  while (std::getline(file, result)) {
-    count++;
-    if (count >= 2)
-      throw std::invalid_argument("File contains multiple matrices");
+  for (char &c : result) {
+    if (c == '{' || c == '}' || c == ',')
+      c = ' ';
   }
 
+  std::stringstream ss(result);
   int intRows, intCols;
-  bool foundDimensions = false, foundRows = false;
-  std::string stringRows, stringCols;
 
-  for (int i = 0; i < result.length(); i++) {
-    if (result.at(i) == '{')
-      foundDimensions = true;
-    else if (result.at(i) == '}') {
-      foundDimensions = false;
-      break;
-    }
-
-    if (foundDimensions) {
-      if (result.at(i) == ',')
-        foundRows = true;
-      if (!foundRows)
-        stringRows += result.at(i);
-      else
-        stringCols += result.at(i);
-    }
+  if (!(ss >> intRows >> intCols)) {
+    throw std::invalid_argument("Invalid matrix dimensions");
   }
-  intRows = std::stoi(stringRows);
-  intCols = std::stoi(stringCols);
 
   Matrix imported(intRows, intCols);
 
-  for (int i = 0; i < result.length(); i++) {
+  for (int r = 0; r < intRows; ++r) {
+    for (int c = 0; c < intCols; ++c) {
+      double val;
+      if (!(ss >> val)) {
+        throw std::invalid_argument("Not enough matrix elements");
+      }
+    }
   }
+
+  *this = imported;
 }
 
 void Matrix::exportMatrix(const std::string filename) const {
-  Matrix exported(getRows(), getCols());
+  std::ofstream file(filename);
+
+  if (!file.is_open())
+    throw std::invalid_argument("Could not open file");
+
+  file << "{" << getRows() << ", " << getCols() << "}" << " {";
+  for (int i = 0; i < getRows(); i++) {
+    file << "{";
+    for (int j = 0; j < getCols(); j++) {
+      if (j == getCols() - 1)
+        file << getElement(i, j);
+      else
+        file << getElement(i, j) << ", ";
+    }
+    if (i == getRows() - 1)
+      file << "}";
+    else
+      file << "}, ";
+  }
+  file << "}";
 }
