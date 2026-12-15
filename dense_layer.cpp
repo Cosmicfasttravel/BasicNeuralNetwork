@@ -43,16 +43,16 @@ Matrix DenseLayer::backward(const Matrix &outputGradient, double learningRate) {
   return dInput;
 }
 
-void DenseLayer::loadWeights(std::string filename) {
-  weights.importMatrix(filename);
+void DenseLayer::loadWeights(std::string id, std::string filename) {
+  weights.importMatrix(id, filename);
 }
-void DenseLayer::loadBiases(std::string filename) {
-  biases.importMatrix(filename);
+void DenseLayer::loadBiases(std::string id, std::string filename) {
+  biases.importMatrix(id, filename);
 }
 
-void DenseLayer::exportWeights(std::string filename) {
-  weights.exportMatrix(filename);
+void DenseLayer::exportWeights(std::string id, std::string filename) {
+  weights.exportMatrix(id, filename);
 }
-void DenseLayer::exportBiases(std::string filename) {
-  biases.exportMatrix(filename);
+void DenseLayer::exportBiases(std::string id, std::string filename) {
+  biases.exportMatrix(id, filename);
 }

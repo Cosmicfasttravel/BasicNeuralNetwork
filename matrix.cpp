@@ -444,16 +444,19 @@ double Matrix::mean() const {
   return (sum) / (getRows() * getCols());
 }
 
-void Matrix::importMatrix(const std::string filename) {
+void Matrix::importMatrix(const std::string id, const std::string filename) {
   std::ifstream file(filename);
   if (!file.is_open())
     throw std::invalid_argument("Filename does not exist or failed to open!");
 
-  std::string result, extra;
-  if (!std::getline(file, result))
-    throw std::invalid_argument("File is empty");
-  if (std::getline(file, extra))
-    throw std::invalid_argument("File contains multiple matrices");
+  std::string result;
+
+  int count = 0;
+  while (std::getline(file, result)) {
+    if (result.rfind(id + " ", 0) == 0)
+      break;
+    count++;
+  }
 
   for (char &c : result) {
     if (c == '{' || c == '}' || c == ',')
@@ -461,6 +464,12 @@ void Matrix::importMatrix(const std::string filename) {
   }
 
   std::stringstream ss(result);
+
+  std::string foundID;
+  ss >> foundID;
+  if (!(foundID == id))
+    throw std::invalid_argument("IDs do not match or was not found!");
+
   int intRows, intCols;
 
   if (!(ss >> intRows >> intCols)) {
@@ -475,17 +484,21 @@ void Matrix::importMatrix(const std::string filename) {
       if (!(ss >> val)) {
         throw std::invalid_argument("Not enough matrix elements");
       }
+      imported(r, c) = val;
     }
   }
 
   *this = imported;
 }
 
-void Matrix::exportMatrix(const std::string filename) const {
-  std::ofstream file(filename);
+void Matrix::exportMatrix(const std::string id,
+                          const std::string filename) const {
+  std::ofstream file(filename, std::ios::app);
 
   if (!file.is_open())
     throw std::invalid_argument("Could not open file");
+
+  file << id << " ";
 
   file << "{" << getRows() << ", " << getCols() << "}" << " {";
   for (int i = 0; i < getRows(); i++) {
@@ -501,21 +514,5 @@ void Matrix::exportMatrix(const std::string filename) const {
     else
       file << "}, ";
   }
-  file << "}";
-}
-
-void importAll(MatrixNode *head) {
-  MatrixNode *current = head;
-  while (current != nullptr) {
-    current->matrix.importMatrix(current->filename);
-    current = current->next;
-  }
-}
-
-void exportAll(MatrixNode *head) {
-  MatrixNode *current = head;
-  while (current != nullptr) {
-    current->matrix.exportMatrix(current->filename);
-    current = current->next;
-  }
+  file << "}\n";
 }

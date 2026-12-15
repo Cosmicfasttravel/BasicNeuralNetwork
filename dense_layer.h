@@ -10,11 +10,11 @@ public:
   Matrix forward(const Matrix &input);
   Matrix backward(const Matrix &outputGradient, double learningRate);
 
-  void loadWeights(std::string filename);
-  void loadBiases(std::string filename);
+  void loadWeights(std::string id, std::string filename);
+  void loadBiases(std::string id, std::string filename);
 
-  void exportWeights(std::string filename);
-  void exportBiases(std::string filename);
+  void exportWeights(std::string id, std::string filename);
+  void exportBiases(std::string id, std::string filename);
 
 private:
   Matrix weights;

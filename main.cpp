@@ -1,67 +1,48 @@
 #include "matrix.h"
+#include "neural_network.h"
 #include <iostream>
-#include "dense_layer.h"
-#include <fstream>
 
-int main(){
-    
-    Matrix input(4, 2);
-    input(0, 0) = 0; input(0, 1) = 0;
-    input(1, 0) = 0; input(1, 1) = 1;
-    input(2, 0) = 1; input(2, 1) = 0;
-    input(3, 0) = 1; input(3, 1) = 1;
+int main() {
 
-    Matrix target(4, 1);
-    target(0, 0) = 0;
-    target(1, 0) = 1;
-    target(2, 0) = 1;
-    target(3, 0) = 0;
+  Matrix input(4, 2);
+  input(0, 0) = 0;
+  input(0, 1) = 0;
+  input(1, 0) = 0;
+  input(1, 1) = 1;
+  input(2, 0) = 1;
+  input(2, 1) = 0;
+  input(3, 0) = 1;
+  input(3, 1) = 1;
 
-    int neurons = 32;
-    int layers = 2;
+  Matrix target(4, 1);
+  target(0, 0) = 0;
+  target(1, 0) = 1;
+  target(2, 0) = 1;
+  target(3, 0) = 0;
 
-    std::vector<DenseLayer> hiddenLayers;
-    for(int i = 0; i < layers; i++){
-        int inputSize = input.getCols();
-        if(i != 0) inputSize = neurons;
+  std::vector<int> topology{32, 16};
 
-        DenseLayer layer(inputSize, neurons, "relu");
-        hiddenLayers.emplace_back(layer);
-    }
+  std::cout << "Creating layers...\n";
+  NeuralNetwork basicNet(topology, 0.01, input, target);
 
-    DenseLayer output(neurons, 1, "sigmoid");
+  std::string in;
+  std::cout << "(Default)Train(t) or load(l)\n";
+  std::cin >> in;
 
-    double lr = 0.01;
+  if (in == "l") {
+    std::cout << "Input filename\n";
+    std::cin >> in;
+    basicNet.importNetwork(in);
+  } else {
+    std::cout << "Input epochs\n";
+    std::cin >> in;
+    basicNet.train(std::stoi(in));
+  }
 
-    int epochs = 1000000;
-    for(int i = 0; i < epochs; i++){
-        std::vector<Matrix> hiddenOutputs;
-        hiddenOutputs.emplace_back(input);
-        for(unsigned int j = 0; j < hiddenLayers.size(); j++){
-            Matrix hiddenOutput = hiddenLayers[j].forward(hiddenOutputs[j]);
-            hiddenOutputs.emplace_back(hiddenOutput);
-        }
-        Matrix predictions = output.forward(hiddenOutputs[hiddenOutputs.size() - 1]);
+  std::cout << "Starting inference...\n";
 
-        Matrix dLoss = predictions.mseDerivative(target);
-        Matrix outputGradient = output.backward(dLoss, lr);
+  basicNet.exportNetwork("weights.txt");
 
-        std::vector<Matrix> hiddenGradients;
-        hiddenGradients.emplace_back(outputGradient);
-        for(int j = 0; j < layers; j++){
-            Matrix hiddenGradient = hiddenLayers[hiddenLayers.size() - 1 - j].backward(hiddenGradients[j], lr);
-            hiddenGradients.emplace_back(hiddenGradient);
-        }
-
-    }
-
-    std::vector<Matrix> finalOutputs;
-    finalOutputs.emplace_back(input);
-    for(unsigned int j = 0; j < hiddenLayers.size(); j++){
-        Matrix finalOutput = hiddenLayers[j].forward(finalOutputs[j]);
-        finalOutputs.emplace_back(finalOutput);
-    }
-    Matrix finalPrediction = output.forward(finalOutputs[finalOutputs.size() - 1]);
-
-    finalPrediction.print();
+  Matrix result = basicNet.inference();
+  result.print();
 }
