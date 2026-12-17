@@ -15,12 +15,12 @@ int main() {
   input(3, 1) = 1;
 
   Matrix target(4, 1);
-  target(0, 0) = 0;
-  target(1, 0) = 1;
-  target(2, 0) = 1;
-  target(3, 0) = 0;
+  target(0, 0) = 1;
+  target(1, 0) = 0;
+  target(2, 0) = 0;
+  target(3, 0) = 1;
 
-  std::vector<int> topology{32, 16};
+  std::vector<int> topology{32, 16, 8};
 
   std::cout << "Creating layers...\n";
   NeuralNetwork basicNet(topology, 0.01, input, target);
@@ -32,16 +32,16 @@ int main() {
   if (in == "l") {
     std::cout << "Input filename\n";
     std::cin >> in;
-    basicNet.importNetwork(in);
+    basicNet.importNetwork(in, input, target);
   } else {
     std::cout << "Input epochs\n";
     std::cin >> in;
     basicNet.train(std::stoi(in));
+
+    basicNet.exportNetwork("weights.txt");
   }
 
   std::cout << "Starting inference...\n";
-
-  basicNet.exportNetwork("weights.txt");
 
   Matrix result = basicNet.inference();
   result.print();

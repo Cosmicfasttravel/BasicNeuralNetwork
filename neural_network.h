@@ -14,13 +14,18 @@ public:
   void train(const int epochs);
   Matrix inference();
 
-  void importNetwork(std::string filename);
+  void importNetwork(std::string filename, const Matrix &input,
+                     const Matrix &target);
   void exportNetwork(std::string filename);
+
+  void exportNetworkData(std::string filename);
+  void importNetworkData(std::string filename, const Matrix &input,
+                         const Matrix &target);
 
 private:
   std::vector<int> topology;
 
-  int neurons, layers;
+  int neurons = 0, layers = 0;
   double learningRate;
 
   DenseLayer output;

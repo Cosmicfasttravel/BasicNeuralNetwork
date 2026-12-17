@@ -2,6 +2,8 @@
 #include <fstream>
 #include <iostream>
 #include <ostream>
+#include <sstream>
+#include <stdexcept>
 
 NeuralNetwork::NeuralNetwork(const int layers, const int neurons,
                              const double learningRate, const Matrix &input,
@@ -86,7 +88,9 @@ Matrix NeuralNetwork::inference() {
   return finalPrediction;
 }
 
-void NeuralNetwork::importNetwork(std::string filename) {
+void NeuralNetwork::importNetwork(std::string filename, const Matrix &input,
+                                  const Matrix &target) {
+  importNetworkData(filename, input, target);
   for (size_t i = 0; i < hiddenLayers.size(); i++) {
     hiddenLayers[i].loadWeights("w" + std::to_string(i), filename);
   }
@@ -99,7 +103,7 @@ void NeuralNetwork::importNetwork(std::string filename) {
 }
 
 void NeuralNetwork::exportNetwork(std::string filename) {
-  std::ofstream(filename, std::ios::trunc).close();
+  exportNetworkData(filename);
   for (size_t i = 0; i < hiddenLayers.size(); i++) {
     hiddenLayers[i].exportWeights("w" + std::to_string(i), filename);
   }
@@ -109,4 +113,72 @@ void NeuralNetwork::exportNetwork(std::string filename) {
     hiddenLayers[i].exportBiases("b" + std::to_string(i), filename);
   }
   output.exportBiases("b" + std::to_string(hiddenLayers.size()), filename);
+}
+
+void NeuralNetwork::exportNetworkData(std::string filename) {
+  std::ofstream(filename, std::ios::trunc).close();
+  std::ofstream file(filename, std::ios::app);
+
+  if (!file.is_open())
+    throw std::invalid_argument("Could not open file");
+  for (size_t i = 0; i < topology.size(); i++) {
+    file << std::to_string(topology[i]) << " ";
+  }
+  file << "\n"
+       << std::to_string(neurons) << "\n"
+       << std::to_string(layers) << "\n"
+       << std::to_string(learningRate) << "\n";
+}
+
+void NeuralNetwork::importNetworkData(std::string filename, const Matrix &input,
+                                      const Matrix &target) {
+  std::ifstream file(filename);
+
+  std::vector<int> topology;
+
+  if (!file.is_open())
+    throw std::invalid_argument("Filename does not exist or failed to open!");
+
+  std::string result;
+
+  std::getline(file, result);
+  std::stringstream ss(result);
+  std::string data;
+  while (ss >> data) {
+    topology.emplace_back(std::stoi(data));
+  }
+  int neurons = 0, layers = 0;
+  double learningRate;
+
+  for (int i = 0; i < 3; i++) {
+    std::getline(file, result);
+
+    ss >> result;
+    switch (i) {
+    case 0:
+      neurons = std::stoi(result);
+      break;
+    case 1:
+      layers = std::stoi(result);
+      break;
+    case 2:
+      learningRate = std::stod(result);
+      break;
+    }
+  }
+
+  if (neurons != this->neurons)
+    std::cout << "Neurons updated to " << neurons << std::endl;
+  if (layers != this->layers)
+    std::cout << "Layers updated to " << layers << std::endl;
+  if (learningRate != this->learningRate)
+    std::cout << "Learning rate updated to " << learningRate << std::endl;
+
+  if (!topology.empty()) {
+    NeuralNetwork resultNetwork(topology, learningRate, input, target);
+    *this = resultNetwork;
+  } else {
+    NeuralNetwork resultNetwork(layers, neurons, learningRate, input, target);
+    *this = resultNetwork;
+  }
 }
