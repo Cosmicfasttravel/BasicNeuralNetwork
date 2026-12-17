@@ -20,7 +20,7 @@ int main() {
   target(2, 0) = 0;
   target(3, 0) = 1;
 
-  std::vector<int> topology{32, 16, 8};
+  std::vector<int> topology{2};
 
   std::cout << "Creating layers...\n";
   NeuralNetwork basicNet(topology, 0.01, input, target);

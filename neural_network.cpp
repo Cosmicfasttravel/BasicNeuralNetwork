@@ -34,7 +34,7 @@ NeuralNetwork::NeuralNetwork(const std::vector<int> &topology,
       inputSize = topology[i - 1];
     int outputSize = topology[i];
 
-    DenseLayer layer(inputSize, outputSize, "relu");
+    DenseLayer layer(inputSize, outputSize, "leakyrelu");
     hiddenLayers.emplace_back(layer);
   }
   layers = topology.size();

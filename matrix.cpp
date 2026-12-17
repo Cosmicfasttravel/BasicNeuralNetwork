@@ -267,10 +267,30 @@ Matrix Matrix::reluDerivative() const {
   for (int i = 0; i < getRows(); i++) {
     for (int j = 0; j < getCols(); j++) {
       double element = getElement(i, j);
-      if (element <= 0)
-        result.setElement(i, j, 0.0);
-      else if (element > 0)
-        result.setElement(i, j, 1.0);
+      result.setElement(i, j, (element > 0) ? 1.0 : 0.0);
+    }
+  }
+  return result;
+}
+
+Matrix Matrix::leakyRelu() const {
+  Matrix result(getRows(), getCols());
+
+  for (int i = 0; i < getRows(); i++) {
+    for (int j = 0; j < getCols(); j++) {
+      result.setElement(i, j,
+                        std::max(0.01 * getElement(i, j), getElement(i, j)));
+    }
+  }
+  return result;
+}
+Matrix Matrix::leakyReluDerivative() const {
+  Matrix result(getRows(), getCols());
+
+  for (int i = 0; i < getRows(); i++) {
+    for (int j = 0; j < getCols(); j++) {
+      double element = getElement(i, j);
+      result.setElement(i, j, (element > 0) ? 1.0 : 0.01);
     }
   }
   return result;

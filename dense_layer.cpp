@@ -18,6 +18,8 @@ Matrix DenseLayer::forward(const Matrix &input) {
     lastZ = lastZ.relu();
   else if (activation == "sigmoid")
     lastZ = lastZ.sigmoid();
+  else if (activation == "leakyrelu")
+    lastZ = lastZ.leakyRelu();
 
   return lastZ;
 }
@@ -28,6 +30,8 @@ Matrix DenseLayer::backward(const Matrix &outputGradient, double learningRate) {
     dz = outputGradient.elementMultiply(lastZ.reluDerivative());
   else if (activation == "sigmoid")
     dz = outputGradient.elementMultiply(lastZ.sigmoidDerivative());
+  else if (activation == "leakyrelu")
+    dz = outputGradient.elementMultiply(lastZ.leakyReluDerivative());
   else
     dz = outputGradient;
 

@@ -36,6 +36,8 @@ public:
 
   Matrix relu() const;
   Matrix reluDerivative() const;
+  Matrix leakyRelu() const;
+  Matrix leakyReluDerivative() const;
   Matrix sigmoid() const;
   Matrix sigmoidDerivative() const;
 
